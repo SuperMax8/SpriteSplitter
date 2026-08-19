@@ -39,3 +39,15 @@ Keyboard shortcuts: Ctrl/Shift + click to extend selection, mouse wheel to zoom,
 ```powershell
 npm test
 ```
+
+## Deployment
+
+The application is fully static. `server.mjs` is only used for local development; GitHub Pages does not require an application server.
+
+Create the production bundle with:
+
+```powershell
+npm run build
+```
+
+Every push to `master` deploys the generated static files through GitHub Actions. The public site is available at [supermax8.github.io/SpriteSplitter](https://supermax8.github.io/SpriteSplitter/).
