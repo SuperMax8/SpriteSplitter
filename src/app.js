@@ -533,20 +533,57 @@ async function exportAnimation() {
   try {
     const padding = Math.max(0, Number.parseInt(elements.paddingInput.value, 10) || 0);
     const layout = calculateUniformLayout(frames, padding);
-    const animationFrames = frames.map((frame) => {
+    const name = sanitizeFileName(elements.animationNameInput.value) || "animation";
+    const digits = Math.max(3, String(frames.length).length);
+    const animationFrames = [];
+    const archiveFiles = [];
+    const manifestFrames = [];
+
+    for (let index = 0; index < frames.length; index += 1) {
+      const frame = frames[index];
       const canvas = createExportCanvas(frame, layout);
       const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
-      return { width: canvas.width, height: canvas.height, data };
+      animationFrames.push({ width: canvas.width, height: canvas.height, data });
+      const fileName = `${name}_${String(index + 1).padStart(digits, "0")}.png`;
+      const blob = await canvasToBlob(canvas);
+      archiveFiles.push({ name: `${name}/${fileName}`, data: new Uint8Array(await blob.arrayBuffer()) });
+      manifestFrames.push({
+        index: index + 1,
+        file: fileName,
+        sourceFrameId: frame.id,
+        sourceName: frame.name,
+        anchor: { x: frame.anchorX, y: frame.anchorY }
+      });
+    }
+
+    const fps = clamp(Number(elements.animationFpsInput.value) || 10, 1, 60);
+    const apng = await createApng(animationFrames, fps);
+    archiveFiles.push({
+      name: `${name}/${name}_animated.png`,
+      data: new Uint8Array(await apng.arrayBuffer())
     });
-    const blob = await createApng(animationFrames, Number(elements.animationFpsInput.value));
-    const name = sanitizeFileName(elements.animationNameInput.value) || "animation";
-    downloadBlob(blob, `${name}.png`);
-    showToast(`${frames.length}-frame APNG animation exported.`, 4000);
+    const manifest = {
+      type: "sprite-splitter-animation",
+      version: 1,
+      name,
+      fps,
+      width: layout.width,
+      height: layout.height,
+      frameCount: frames.length,
+      frames: manifestFrames
+    };
+    archiveFiles.push({
+      name: `${name}/animation.json`,
+      data: new TextEncoder().encode(JSON.stringify(manifest, null, 2))
+    });
+
+    downloadBlob(createStoredZip(archiveFiles), `${name}.zip`);
+    showToast(`${frames.length} selected frames exported as ${name}.zip.`, 4000);
   } catch (error) {
     console.error(error);
     showToast(`Animation export failed: ${error.message}`);
   } finally {
-    elements.exportAnimationButton.textContent = "Export animation (APNG)";
+    elements.exportAnimationButton.textContent = "Export selected animation";
     updateSelectionControls();
   }
 }

@@ -28,7 +28,9 @@ Then open [http://127.0.0.1:4173](http://127.0.0.1:4173). Node.js 18 or newer is
 4. Drag a frame to move it, use its eight handles to resize it, add missing boxes, or delete unwanted boxes. Use Ctrl/Shift + click or **Box select** to build an ordered multi-selection.
 5. Select **Set center**, then click inside the selected frame. This point is placed at the exact center of the exported image.
 6. Choose transparent background, uniform dimensions, and padding, then export.
-7. Preview selected frames in selection order, step through them, play them at the chosen frame rate, and export a lossless animated PNG.
+7. Preview selected frames in selection order, step through them, play them at the chosen frame rate, and export the selected animation.
+
+Animation export creates a ZIP named after the animation. It contains every selected frame in order (`name_001.png`, `name_002.png`, and so on), a lossless animated PNG (`name_animated.png`), and an `animation.json` manifest with dimensions, FPS, source names, and center points.
 
 Use **Save project** to create a `.spritesplitter` file. It contains the source image, detection settings, edited bounding boxes, center points, ordered selection, export options, and animation settings. **Open project** restores the complete workspace.
 
