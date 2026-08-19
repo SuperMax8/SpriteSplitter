@@ -2,6 +2,8 @@
 
 ![Sprite Splitter interface](https://i.imgur.com/eY8Lxm0.png)
 
+# Use now -> https://supermax8.github.io/SpriteSplitter/
+
 Local sprite sheet editor with automatic frame detection, manual bounding-box correction, ordered multi-selection, custom center points, animation preview, and transparent export.
 
 > **AI disclosure:** This software was mostly generated with AI assistance, with human direction, testing, and validation throughout development.
