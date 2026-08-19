@@ -1,0 +1,37 @@
+# Sprite Splitter
+
+Local sprite sheet editor with automatic frame detection, manual bounding-box correction, ordered multi-selection, custom center points, animation preview, and transparent export.
+
+## Start
+
+On Windows, double-click `start-sprite-splitter.bat`.
+
+From a terminal:
+
+```powershell
+npm start
+```
+
+Then open [http://127.0.0.1:4173](http://127.0.0.1:4173). Node.js 18 or newer is required. There are no packages to install.
+
+## Workflow
+
+1. Open or drop a PNG sprite sheet.
+2. Keep the automatically detected border color, pick it from the image, or choose it manually.
+3. Adjust color tolerance, minimum component area, and merge distance, then run detection again if needed.
+4. Drag a frame to move it, use its eight handles to resize it, add missing boxes, or delete unwanted boxes. Use Ctrl/Shift + click or **Box select** to build an ordered multi-selection.
+5. Select **Set center**, then click inside the selected frame. This point is placed at the exact center of the exported image.
+6. Choose transparent background, uniform dimensions, and padding, then export.
+7. Preview selected frames in selection order, step through them, play them at the chosen frame rate, and export a lossless animated PNG.
+
+Use **Save project** to create a `.spritesplitter` file. It contains the source image, detection settings, edited bounding boxes, center points, ordered selection, export options, and animation settings. **Open project** restores the complete workspace.
+
+Chrome and Edge can save the PNG files directly into a selected folder. Browsers without the folder API download a single ZIP archive instead.
+
+Keyboard shortcuts: Ctrl/Shift + click to extend selection, mouse wheel to zoom, Space + drag to pan, Delete to remove selected frames, Ctrl+Z to undo, and Ctrl+Y or Ctrl+Shift+Z to redo.
+
+## Tests
+
+```powershell
+npm test
+```

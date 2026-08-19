@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101114">
+    <title>Sprite Splitter</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div>
+          <h1>Sprite Splitter</h1>
+          <p id="fileMeta">No sprite sheet loaded</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="button secondary" id="openButton" type="button">Open PNG</button>
+        <button class="button secondary" id="openProjectButton" type="button">Open project</button>
+        <button class="button secondary" id="saveProjectButton" type="button" disabled>Save project</button>
+        <button class="button primary" id="exportButton" type="button" disabled>Export frames</button>
+        <input id="fileInput" type="file" accept="image/png" hidden>
+        <input id="projectInput" type="file" accept=".spritesplitter,application/json" hidden>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-sidebar">
+        <section class="panel-section">
+          <div class="section-heading">
+            <span class="step">01</span>
+            <div><h2>Background</h2><p>Choose the color to remove</p></div>
+          </div>
+          <div class="field-row">
+            <label class="color-field" title="Background color">
+              <input id="backgroundColor" type="color" value="#ffffff" disabled>
+              <span id="backgroundHex">#FFFFFF</span>
+            </label>
+            <button class="icon-button" id="eyedropperButton" type="button" title="Pick from image" disabled aria-label="Pick background from image">⌖</button>
+            <button class="icon-button" id="autoColorButton" type="button" title="Detect automatically" disabled aria-label="Detect background automatically">A</button>
+          </div>
+          <label class="range-field">
+            <span><b>Color tolerance</b><output id="toleranceValue">24</output></span>
+            <input id="toleranceInput" type="range" min="0" max="128" value="24" disabled>
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <span class="step">02</span>
+            <div><h2>Detection</h2><p>Find each separate frame</p></div>
+          </div>
+          <label class="range-field">
+            <span><b>Minimum area</b><output id="minAreaValue">8 px</output></span>
+            <input id="minAreaInput" type="range" min="1" max="500" value="8" disabled>
+          </label>
+          <label class="range-field">
+            <span><b>Merge distance</b><output id="mergeGapValue">2 px</output></span>
+            <input id="mergeGapInput" type="range" min="0" max="32" value="2" disabled>
+          </label>
+          <button class="button full" id="detectButton" type="button" disabled>Detect frames</button>
+        </section>
+
+        <section class="panel-section compact">
+          <div class="section-heading small">
+            <span class="step">03</span>
+            <div><h2>Edit</h2><p>Correct the detected boxes</p></div>
+          </div>
+          <div class="tool-grid" role="group" aria-label="Editor tools">
+            <button class="tool-button active" data-tool="select" type="button" disabled><span>↖</span>Select</button>
+            <button class="tool-button" data-tool="marquee" type="button" disabled><span>▧</span>Box select</button>
+            <button class="tool-button" data-tool="add" type="button" disabled><span>＋</span>Add box</button>
+            <button class="tool-button" data-tool="anchor" type="button" disabled><span>⊙</span>Set center</button>
+            <button class="tool-button danger" id="deleteButton" type="button" disabled><span>⌫</span>Delete</button>
+          </div>
+          <p class="hint">Ctrl/Shift + click to add · Wheel to zoom · Space + drag to pan</p>
+        </section>
+      </aside>
+
+      <section class="canvas-shell" id="dropZone">
+        <div class="canvas-toolbar">
+          <div class="status-pill"><i></i><span id="frameCount">Waiting for an image</span></div>
+          <div class="zoom-controls">
+            <button id="zoomOutButton" type="button" aria-label="Zoom out" disabled>−</button>
+            <output id="zoomValue">100%</output>
+            <button id="zoomInButton" type="button" aria-label="Zoom in" disabled>+</button>
+            <button id="fitButton" type="button" disabled>Fit</button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="editorCanvas"></canvas>
+          <div class="empty-state" id="emptyState">
+            <div class="drop-illustration" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h2>Drop a sprite sheet here</h2>
+            <p>or open a PNG file to start detecting frames</p>
+            <button class="button primary" id="emptyOpenButton" type="button">Choose a PNG</button>
+          </div>
+          <div class="drop-overlay" id="dropOverlay">Drop PNG to open</div>
+        </div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <section class="inspector" id="inspectorEmpty">
+          <span class="inspector-icon">◇</span>
+          <h2>No frame selected</h2>
+          <p>Select a bounding box to inspect and edit its exact values.</p>
+        </section>
+
+        <section class="inspector hidden" id="inspectorContent">
+          <div class="inspector-title">
+            <div><span>Selected frame</span><h2 id="selectedFrameTitle">Frame 001</h2></div>
+            <div class="selection-badges"><span class="frame-index" id="selectionCount">1 selected</span><span class="frame-index" id="selectedFrameIndex">1 / 1</span></div>
+          </div>
+          <label class="text-field"><span>File name</span><input id="frameNameInput" type="text" value="frame_001"></label>
+          <div class="coordinate-grid">
+            <label><span>X</span><input id="frameXInput" type="number" min="0"></label>
+            <label><span>Y</span><input id="frameYInput" type="number" min="0"></label>
+            <label><span>Width</span><input id="frameWidthInput" type="number" min="1"></label>
+            <label><span>Height</span><input id="frameHeightInput" type="number" min="1"></label>
+          </div>
+          <div class="subsection-title"><div><h3>Center point</h3><p>The point placed at the output center</p></div><button id="resetAnchorButton" type="button">Reset</button></div>
+          <div class="coordinate-grid">
+            <label><span>Center X</span><input id="anchorXInput" type="number" step="0.5"></label>
+            <label><span>Center Y</span><input id="anchorYInput" type="number" step="0.5"></label>
+          </div>
+          <div class="preview-card">
+            <div class="preview-head"><span>Centered preview</span><output id="previewSize">0 × 0</output></div>
+            <canvas id="previewCanvas" width="260" height="190"></canvas>
+          </div>
+        </section>
+
+        <section class="export-options">
+          <h2>Export options</h2>
+          <label class="toggle-row"><span><b>Transparent background</b><small>Remove the selected color</small></span><input id="transparentInput" type="checkbox" checked><i></i></label>
+          <label class="toggle-row"><span><b>Uniform canvas</b><small>Same dimensions for every frame</small></span><input id="uniformInput" type="checkbox" checked><i></i></label>
+          <label class="number-row"><span><b>Padding</b><small>Extra space around frames</small></span><input id="paddingInput" type="number" min="0" max="512" value="0"><em>px</em></label>
+          <label class="text-field"><span>Default prefix</span><input id="prefixInput" type="text" value="frame"></label>
+        </section>
+
+        <section class="animation-options">
+          <div class="animation-heading"><div><h2>Animation</h2><p>Uses frames in selection order</p></div><span id="animationSelectionCount">0 frames</span></div>
+          <label class="text-field"><span>Animation name</span><input id="animationNameInput" type="text" value="animation"></label>
+          <label class="number-row animation-speed"><span><b>Playback speed</b><small>Frames per second</small></span><input id="animationFpsInput" type="number" min="1" max="60" value="10"><em>fps</em></label>
+          <div class="selection-order" id="selectionOrder">Select frames to build an animation</div>
+          <div class="preview-card animation-preview">
+            <div class="preview-head"><span>Animation preview</span><output id="animationPreviewSize">0 × 0</output></div>
+            <canvas id="animationCanvas" width="260" height="190"></canvas>
+            <div class="playback-controls">
+              <button id="previousFrameButton" type="button" disabled aria-label="Previous animation frame">‹</button>
+              <button id="playAnimationButton" type="button" disabled aria-label="Play animation">▶</button>
+              <button id="nextFrameButton" type="button" disabled aria-label="Next animation frame">›</button>
+              <output id="animationFrameCounter">0 / 0</output>
+            </div>
+          </div>
+          <button class="button full" id="exportAnimationButton" type="button" disabled>Export animation (APNG)</button>
+        </section>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
